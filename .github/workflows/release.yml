@@ -1,0 +1,90 @@
+# Pushing a tag such as v0.1.0 builds the downloads and creates a draft release.
+# The release becomes public when a maintainer publishes the draft on GitHub.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag matches the version in Cargo.toml
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          test "v$version" = "$GITHUB_REF_NAME"
+
+  macos:
+    needs: check
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: cargo test --locked
+      - run: scripts/build-macos-app.sh --universal
+      - run: ditto -c -k --keepParent dist/sshedit.app "sshedit-$GITHUB_REF_NAME-macos.zip"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: sshedit-*.zip
+          if-no-files-found: error
+
+  windows:
+    needs: check
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - run: cargo test --locked
+      - name: Build
+        # crt-static: the program runs without the Visual C++ runtime being installed
+        run: |
+          $env:RUSTFLAGS = "-C target-feature=+crt-static --remap-path-prefix=$HOME=home --remap-path-prefix=$PWD=sshedit"
+          cargo build --locked --release --target x86_64-pc-windows-msvc
+      - name: Package
+        run: |
+          New-Item -ItemType Directory sshedit
+          Copy-Item target/x86_64-pc-windows-msvc/release/sshedit.exe, LICENSE sshedit
+          python scripts/third_party_licenses.py sshedit/THIRD-PARTY-LICENSES.txt x86_64-pc-windows-msvc
+          Compress-Archive sshedit "sshedit-$env:GITHUB_REF_NAME-windows-x64.zip"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: sshedit-*.zip
+          if-no-files-found: error
+
+  release:
+    needs: [macos, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: downloads
+          merge-multiple: true
+      - name: Checksums
+        working-directory: downloads
+        run: sha256sum sshedit-*.zip | tee SHA256SUMS.txt
+      - name: Notes from the changelog
+        run: awk -v v="${GITHUB_REF_NAME#v}" '/^## /{p = index($0, "[" v "]") > 0; next} p' CHANGELOG.md > notes.md
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" downloads/* --draft --verify-tag --title "sshedit $GITHUB_REF_NAME" --notes-file notes.md
