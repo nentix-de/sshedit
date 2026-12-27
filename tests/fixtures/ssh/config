@@ -1,0 +1,31 @@
+# Example configuration for the tests, all values are made up
+Include config.d/*
+
+Host *
+    ServerAliveInterval 60
+    AddKeysToAgent yes
+    UseKeychain yes
+
+Host web
+    HostName 192.0.2.10
+    User alice
+    Port 2222
+    IdentityFile ~/keys/example_ed25519
+    IdentitiesOnly yes
+
+# Jump host and the server behind it
+Host gateway
+    HostName gateway.example.com
+    User bob
+    IdentityFile example_alt
+
+Host database
+    HostName 198.51.100.5
+    User carol
+    ProxyJump gateway
+    LocalForward 15432 localhost:5432
+
+Host old-*
+    User dave
+    IdentityFile example_rsa
+    HostKeyAlgorithms +ssh-rsa
