@@ -20,7 +20,7 @@ jobs:
       matrix:
         include:
           - name: macOS
-            os: macos-latest
+            os: macos-26-intel # shorter queues than the Apple Silicon machines
           - name: Windows
             os: windows-latest
     steps:
@@ -35,7 +35,7 @@ jobs:
           path: |
             ~/.cargo/registry
             target
-          key: ci-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          key: ci-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}
       - name: Formatting
         run: cargo fmt --check
       - name: Lint
