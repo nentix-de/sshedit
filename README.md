@@ -3,6 +3,7 @@
 A small desktop editor for your SSH configuration and keys, for macOS and Windows.
 
 [![Build](https://img.shields.io/github/actions/workflow/status/nentix-de/sshedit/ci.yml?branch=main&style=flat&label=build)](https://github.com/nentix-de/sshedit/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/nentix-de/sshedit?style=flat)](https://github.com/nentix-de/sshedit/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/nentix-de/sshedit?style=flat)](LICENSE)
 ![Platforms: macOS and Windows](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey?style=flat)
 
@@ -30,7 +31,7 @@ A small desktop editor for your SSH configuration and keys, for macOS and Window
 
 ## Installation
 
-Downloads for macOS and Windows will be on the [releases page](https://github.com/nentix-de/sshedit/releases) once the first version is published. Until then, you can [build it yourself](#building-from-source).
+Download the latest version for macOS or Windows from the [releases page](https://github.com/nentix-de/sshedit/releases/latest), or [build it yourself](#building-from-source).
 
 sshedit uses the OpenSSH tools `ssh` and `ssh-keygen`. macOS includes them. On Windows, they are the optional feature "OpenSSH Client".
 
@@ -47,6 +48,8 @@ sshedit uses the OpenSSH tools `ssh` and `ssh-keygen`. macOS includes them. On W
 
 1. Unzip the download and put `sshedit.exe` wherever you like. There is no installer.
 2. When SmartScreen appears, click **More info**, then **Run anyway**.
+
+The automated tests pass on Windows, but the app has had little hands-on testing there yet. Please [report problems](https://github.com/nentix-de/sshedit/issues).
 
 ## Building from source
 
