@@ -14,7 +14,7 @@ env:
 
 jobs:
   check:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - name: Tag matches the version in Cargo.toml
@@ -24,7 +24,8 @@ jobs:
 
   macos:
     needs: check
-    runs-on: macos-latest
+    # The Intel machines build for both processor types and have shorter queues.
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v7
       - name: Install Rust
