@@ -49,8 +49,6 @@ sshedit uses the OpenSSH tools `ssh` and `ssh-keygen`. macOS includes them. On W
 1. Unzip the download and put `sshedit.exe` wherever you like. There is no installer.
 2. When SmartScreen appears, click **More info**, then **Run anyway**.
 
-The automated tests pass on Windows, but the app has had little hands-on testing there yet. Please [report problems](https://github.com/nentix-de/sshedit/issues).
-
 ## Building from source
 
 You need [Rust](https://rustup.rs) 1.95 or later.
