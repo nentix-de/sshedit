@@ -30,7 +30,7 @@ cargo test
 - Interface texts belong in `locales/en.json` and are used with `t!("key")`.
 - File access goes through the guard in `src/guard.rs`, which rejects paths outside the selected folder.
 - Tests only use temporary folders and made-up values, never `~/.ssh`.
-- The icon is defined in `src/icon.rs`. After changing it, run `cargo run --example icons` on macOS.
+- The icon is defined in `src/icon.rs`, the arrow in the macOS installation window in `examples/icons.rs`. After changing either, run `cargo run --example icons` on macOS.
 - Commit messages say what the commit does, for example "Add French translation".
 
 ## Publishing a release

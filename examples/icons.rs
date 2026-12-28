@@ -1,4 +1,4 @@
-//! Regenerates all icon files from `src/icon.rs`: `cargo run --example icons`
+//! Regenerates all icon files from `src/icon.rs` and the disk image background: `cargo run --example icons`
 //! The macOS .icns file is only written on macOS (it needs `iconutil`).
 
 use sshedit::icon;
@@ -39,6 +39,35 @@ fn write_ico(path: &Path, temp: &Path) {
     fs::write(path, file).unwrap();
 }
 
+/// Background of the disk image window: a plain surface with an arrow from the
+/// app to the Applications folder. `scale` is 2 for high-resolution displays.
+fn save_dmg_background(path: &Path, scale: u32) {
+    const SURFACE: [f32; 3] = [240.0, 239.0, 235.0];
+    const ARROW: [f32; 3] = [150.0, 148.0, 142.0];
+    let (width, height) = (540 * scale, 400 * scale);
+    // Shaft and both halves of the arrow head
+    let lines = [
+        ((242.0, 160.0), (298.0, 160.0)),
+        ((280.0, 142.0), (298.0, 160.0)),
+        ((280.0, 178.0), (298.0, 160.0)),
+    ];
+    let distance = |x: f32, y: f32, ((ax, ay), (bx, by)): ((f32, f32), (f32, f32))| {
+        let (dx, dy) = (bx - ax, by - ay);
+        let t = (((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)).clamp(0.0, 1.0);
+        (x - ax - t * dx).hypot(y - ay - t * dy)
+    };
+    let mut rgb = Vec::with_capacity((width * height * 3) as usize);
+    for row in 0..height {
+        for column in 0..width {
+            let (x, y) = ((column as f32 + 0.5) / scale as f32, (row as f32 + 0.5) / scale as f32);
+            let nearest = lines.iter().map(|&line| distance(x, y, line)).fold(f32::MAX, f32::min);
+            let cover = ((2.5 - nearest) * scale as f32 + 0.5).clamp(0.0, 1.0);
+            rgb.extend((0..3).map(|i| (SURFACE[i] + (ARROW[i] - SURFACE[i]) * cover).round() as u8));
+        }
+    }
+    image::save_buffer(path, &rgb, width, height, image::ColorType::Rgb8).unwrap();
+}
+
 fn main() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let out = root.join("assets").join("icon");
@@ -49,6 +78,9 @@ fn main() {
 
     fs::write(out.join("sshedit.svg"), icon::svg()).unwrap();
     write_ico(&out.join("sshedit.ico"), &temp);
+    let packaging = root.join("packaging").join("macos");
+    save_dmg_background(&packaging.join("dmg-background.png"), 1);
+    save_dmg_background(&packaging.join("dmg-background@2x.png"), 2);
     if cfg!(target_os = "macos") {
         for size in [16, 32, 128, 256, 512] {
             save_png(&iconset.join(format!("icon_{size}x{size}.png")), size, MACOS_MARGIN);

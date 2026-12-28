@@ -39,8 +39,8 @@ sshedit uses the OpenSSH tools `ssh` and `ssh-keygen`. macOS includes them. On W
 
 **macOS** (11 or later, Apple Silicon and Intel)
 
-1. Unzip the download and move `sshedit.app` to your Applications folder.
-2. Open it once. macOS blocks it.
+1. Open the downloaded `.dmg` file and drag sshedit onto the Applications folder.
+2. Open sshedit from your Applications folder. macOS blocks it the first time.
 3. Go to System Settings, then Privacy & Security, scroll down and click **Open Anyway**.
 
 **Windows** (64-bit)
@@ -58,7 +58,7 @@ cd sshedit
 cargo run --release
 ```
 
-On macOS, `scripts/build-macos-app.sh` creates `dist/sshedit.app`. Linux is not tested.
+On macOS, `scripts/build-macos-app.sh` creates `dist/sshedit.app`, and `scripts/build-macos-dmg.sh` packs it into a disk image. Linux is not tested.
 
 To try sshedit without touching your own configuration, start it with another folder:
 

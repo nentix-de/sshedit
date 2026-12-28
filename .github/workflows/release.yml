@@ -34,11 +34,12 @@ jobs:
           rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - run: cargo test --locked
       - run: scripts/build-macos-app.sh --universal
-      - run: ditto -c -k --keepParent dist/sshedit.app "sshedit-$GITHUB_REF_NAME-macos.zip"
+      - run: scripts/build-macos-dmg.sh
+      - run: mv dist/sshedit.dmg "sshedit-$GITHUB_REF_NAME-macos.dmg"
       - uses: actions/upload-artifact@v7
         with:
           name: macos
-          path: sshedit-*.zip
+          path: sshedit-*.dmg
           if-no-files-found: error
 
   windows:
@@ -81,7 +82,7 @@ jobs:
           merge-multiple: true
       - name: Checksums
         working-directory: downloads
-        run: sha256sum sshedit-*.zip | tee SHA256SUMS.txt
+        run: sha256sum sshedit-* | tee SHA256SUMS.txt
       - name: Notes from the changelog
         run: awk -v v="${GITHUB_REF_NAME#v}" '/^## /{p = index($0, "[" v "]") > 0; next} p' CHANGELOG.md > notes.md
       - name: Create draft release
